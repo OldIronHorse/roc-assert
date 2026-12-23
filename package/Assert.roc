@@ -32,6 +32,14 @@ Assert := {}.{
             })
         }
 
+    true : Str, Bool -> Outcome
+    true = |case, actual|
+        equal(case, True, actual)
+
+    false : Str, Bool -> Outcome
+    false = |case, actual|
+        equal(case, False, actual)
+
     suite : Str, ({} => List(Outcome)) -> ({}, => SuiteReport)
     suite = |name, cases|
         |{}| run!(name, cases)
@@ -41,23 +49,24 @@ Assert := {}.{
         var $failures = 0
         for s in suites {
             { name, failures, passes } = s({})
+            failures_len = failures.len()
             _ = Stdout.line!("\nSuite: ${name}")?
-            _ = Stdout.line!("Ran ${passes.len().plus(failures.len()).to_str()} tests:")?
+            _ = Stdout.line!("Ran ${passes.len().plus(failures_len).to_str()} tests:")?
             _ = Stdout.line!("    ${passes.len().to_str()} passed")?
-            _ = Stdout.line!("    ${failures.len().to_str()} failed\n")?
+            _ = Stdout.line!("    ${failures_len.to_str()} failed\n")?
             _ = failures.for_each!(|r| {
                     { case, expected, actual } = r
-                    _ = Stdout.line!("FAILED ${case}")
+                    _ = Stdout.line!("FAILED ${name}:${case}")
                     _ = Stdout.line!("    expected: ${expected}")
                     _ = Stdout.line!("    actual  : ${actual}")
                 }
             )
-            $failures = $failures + failures.len()
+            $failures = $failures + failures_len
         }
         if $failures == 0
             Ok({})
         else
-            Err(Exit($failures.to_i32_wrap()))
+            Err(Exit($failures.to_i32_try().ok_or(I32.highest)))
     }
 }
 

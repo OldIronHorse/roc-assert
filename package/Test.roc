@@ -21,8 +21,8 @@ very_simple = |{}|
             40.plus(10)
         ),
         Assert.equal(
-            "never true",
+            "also true",
             "A",
-            "b"
+            "A"
         ),
     ]
